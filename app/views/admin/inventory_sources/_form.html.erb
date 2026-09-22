@@ -1,0 +1,19 @@
+<%= form_with model: [:admin, @product, @source], class: "admin-form" do |form| %>
+  <% if @source.errors.any? %><div class="admin-alert"><%= @source.errors.full_messages.to_sentence %></div><% end %>
+  <%= form.label :bottle_size_ml, "Source bottle size (ml)" %><%= form.number_field :bottle_size_ml, min: 1, required: true %>
+  <%= form.label :sealed_bottles %><%= form.number_field :sealed_bottles, min: 0, required: true %>
+  <%= form.label :open_ml, "Open bottle remaining (ml)" %><%= form.number_field :open_ml, min: 0, required: true %>
+  <h2>Partial bottle</h2>
+  <label class="admin-check"><%= form.check_box :partial_enabled %> Sell partial bottles</label>
+  <%= form.label :partial_threshold_ml, "Show at or below (ml)" %><%= form.number_field :partial_threshold_ml, min: 0 %>
+  <%= form.label :partial_minimum_ml, "Minimum remaining (ml)" %><%= form.number_field :partial_minimum_ml, min: 1 %>
+  <%= form.label :partial_reserve_ml, "Reserve/wastage (ml)" %><%= form.number_field :partial_reserve_ml, min: 0 %>
+  <%= form.label :partial_label %><%= form.text_field :partial_label %>
+  <%= form.label :partial_pricing_mode %><%= form.select :partial_pricing_mode, [["Variant fixed price", "fixed"], ["Price per usable ml", "proportional"]] %>
+  <%= form.label :partial_price_per_ml_cents, "Price per usable ml (cents)" %><%= form.number_field :partial_price_per_ml_cents, min: 0 %>
+  <label class="admin-check"><%= form.check_box :partial_auto_show %> Show eligible partial variant automatically</label>
+  <h2>Adjustment record</h2>
+  <%= label_tag :inventory_source_reason, "Reason" %><%= select_tag "inventory_source[reason]", options_for_select([["Opening stock", "opening_stock"], ["Restock", "restock"], ["Manual adjustment", "adjustment"], ["Damage/wastage", "wastage"]], "adjustment") %>
+  <%= label_tag :inventory_source_note, "Note (optional)" %><%= text_area_tag "inventory_source[note]", nil, rows: 2 %>
+  <%= form.submit "Save inventory source", class: "admin-button" %>
+<% end %>

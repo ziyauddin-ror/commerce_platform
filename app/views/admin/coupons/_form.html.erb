@@ -1,0 +1,22 @@
+<%= form_with model: [:admin, @coupon], class: "admin-form" do |form| %>
+  <% if @coupon.errors.any? %><div class="admin-alert"><%= @coupon.errors.full_messages.to_sentence %></div><% end %>
+  <%= form.label :code %><%= form.text_field :code, required: true %><label class="admin-check"><%= form.check_box :automatic %> Apply automatically</label><label class="admin-check"><%= form.check_box :active %> Active</label>
+  <%= form.label :discount_type %><%= form.select :discount_type, [["Fixed amount", "fixed"], ["Percentage", "percentage"], ["Free shipping", "free_shipping"]] %>
+  <%= form.label :value, "Amount in cents, or percentage" %><%= form.number_field :value, min: 0 %>
+  <%= form.label :minimum_subtotal_cents, "Minimum subtotal (optional, cents)" %><%= form.number_field :minimum_subtotal_cents, min: 0 %>
+  <%= form.label :maximum_discount_cents, "Maximum discount (optional, cents)" %><%= form.number_field :maximum_discount_cents, min: 0 %>
+  <%= form.label :starts_at %><%= form.datetime_local_field :starts_at %><%= form.label :ends_at %><%= form.datetime_local_field :ends_at %>
+  <%= form.label :usage_limit, "Total uses (optional)" %><%= form.number_field :usage_limit, min: 0 %><%= form.label :per_customer_limit, "Uses per email (optional)" %><%= form.number_field :per_customer_limit, min: 0 %>
+  <label class="admin-check"><%= form.check_box :first_order_only %> First order only</label><label class="admin-check"><%= form.check_box :cod_only %> COD only</label><label class="admin-check"><%= form.check_box :prepaid_only %> Prepaid only</label><label class="admin-check"><%= form.check_box :stackable %> Stackable</label>
+  <p>Include only matching items, or leave all include fields empty for every item. Exclusions always apply.</p>
+  <% { product: @products.map { |item| [item.title, item.id] }, product_variant: @variants.map { |item| ["#{item.product.title} / #{item.product_option_values.map(&:value).join(' / ')} / #{item.sku}", item.id] }, collection: @collections.map { |item| [item.title, item.id] }, tag: @tags.map { |item| [item, item] } }.each do |kind, options| %>
+    <% label = kind.to_s.humanize.pluralize %>
+    <% [:included, :excluded].each do |direction| %>
+      <% field = "#{direction}_#{kind}_ids" %>
+      <% selected = @coupon.coupon_targets.select { |target| target.excluded? == (direction == :excluded) }.map { |target| target.public_send(kind == :tag ? :tag : "#{kind}_id") }.compact %>
+      <%= form.label field, "#{direction == :included ? 'Include' : 'Exclude'} #{label.downcase}" %>
+      <%= form.select field, options_for_select(options, selected), {}, multiple: true, size: [options.length, 5].min.clamp(1, 5) %>
+    <% end %>
+  <% end %>
+  <%= form.submit "Save coupon", class: "admin-button" %>
+<% end %>

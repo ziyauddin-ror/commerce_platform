@@ -1,0 +1,11 @@
+<div class="admin-title"><div><h1><%= @product.title %></h1><p><%= @product.status.humanize %> · <%= @product.slug %></p></div><%= link_to "Edit product", edit_admin_product_path(@product), class: "admin-button" %></div>
+<section class="admin-section"><div class="admin-title"><h2>Options</h2><%= link_to "Add option", new_admin_product_option_path(@product), class: "admin-button" %></div>
+  <% @options.each do |option| %><div class="admin-subsection"><h3><%= option.name %> <small><%= link_to "Edit", edit_admin_product_option_path(@product, option) %> · <%= link_to "Add value", new_admin_product_option_value_path(@product, option) %></small></h3><div class="admin-chips"><% option.product_option_values.sort_by(&:position).each do |value| %><%= link_to "#{value.value}#{value.active? ? '' : ' (inactive)'}", edit_admin_product_option_value_path(@product, option, value) %><% end %></div></div><% end %>
+</section>
+<section class="admin-section"><div class="admin-title"><h2>Inventory</h2><%= link_to @product.inventory_source ? "Manage shared inventory" : "Set up shared inventory", @product.inventory_source ? edit_admin_product_inventory_source_path(@product) : new_admin_product_inventory_source_path(@product), class: "admin-button" %></div>
+  <% if @product.inventory_source %><p><%= @product.inventory_source.sealed_bottles %> sealed bottles, <%= @product.inventory_source.open_ml %> ml open</p><% end %>
+</section>
+<section class="admin-section"><div class="admin-title"><h2>Variants</h2><%= link_to "Add variant", new_admin_product_variant_path(@product), class: "admin-button" %></div>
+  <div class="admin-list"><% @variants.each do |variant| %><div><%= link_to variant.sku, edit_admin_product_variant_path(@product, variant) %><span><%= variant.product_option_values.map(&:value).join(" / ") %></span><span><%= money(variant.current_price_cents) %></span><span><%= variant.available_quantity %> available</span><span><%= variant.active? ? "Active" : "Inactive" %></span></div><% end %></div>
+</section>
+<section class="admin-section"><div class="admin-title"><h2>Recommendations</h2><%= link_to "Choose products", edit_admin_product_recommendations_path(@product), class: "admin-button" %></div><p><%= @product.recommended_products.map(&:title).join(", ").presence || "Automatic suggestions" %></p></section>

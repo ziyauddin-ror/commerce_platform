@@ -1,0 +1,25 @@
+<%= form_with model: [:admin, @section], class: "admin-form" do |form| %>
+  <% if @section.errors.any? %><div class="admin-alert"><%= @section.errors.full_messages.to_sentence %></div><% end %>
+  <%= form.label :page_key, "Page" %><%= form.select :page_key, PageSection::PAGE_KEYS.map { |key| [key.humanize, key] } %>
+  <%= form.label :static_page_id, "Static page (for Static sections)" %><%= form.select :static_page_id, options_for_select([["None", ""]] + @static_pages.map { |page| [page.title, page.id] }, @section.static_page_id) %>
+  <%= form.label :module_type, "Section type" %><%= form.select :module_type, PageSection::MODULE_TYPES.map { |key| [key.humanize, key] } %>
+  <%= form.label :region, "Placement" %><%= form.select :region, [["Before main content", "before"], ["After main content", "after"]] %>
+  <%= form.label :position, "Order" %><%= form.number_field :position, min: 0 %>
+  <label class="admin-check"><%= form.check_box :enabled %> Visible</label>
+  <%= form.label :title, "Heading" %><%= form.text_field :title %>
+  <%= form.label :body, "Description" %><%= form.text_area :body, rows: 4 %>
+  <%= form.label :desktop_media, "Desktop image or video" %><%= form.file_field :desktop_media, accept: "image/*,video/*" %>
+  <%= form.label :mobile_media, "Mobile image or video" %><%= form.file_field :mobile_media, accept: "image/*,video/*" %>
+  <%= form.label :cta_text, "Button text" %><%= form.text_field :cta_text %>
+  <%= form.label :cta_url, "Button URL" %><%= form.text_field :cta_url %>
+  <%= form.label :item_count, "Number of items" %><%= form.number_field :item_count, min: 0, max: 50 %>
+  <%= form.label :layout_style, "Layout" %><%= form.select :layout_style, [["Grid", "grid"], ["Rail", "rail"]] %>
+  <%= form.label :spacing %><%= form.select :spacing, [["Compact", "compact"], ["Standard", "standard"], ["Spacious", "spacious"]] %>
+  <%= form.label :mobile_behavior %><%= form.select :mobile_behavior, [["Show", "show"], ["Hide", "hide"]] %>
+  <%= form.label :product_ids, "Selected products (displayed in selection order)" %><%= form.select :product_ids, options_from_collection_for_select(@products, :id, :title, @section.product_ids), {}, multiple: true, size: 8 %>
+  <%= form.label :bundle_ids, "Selected bundles" %><%= form.select :bundle_ids, options_from_collection_for_select(@bundles, :id, :title, @section.bundle_ids), {}, multiple: true, size: 6 %>
+  <%= form.label :collection_ids, "Selected collections" %><%= form.select :collection_ids, options_from_collection_for_select(@collections, :id, :title, @section.collection_ids), {}, multiple: true, size: 6 %>
+  <%= form.label :starts_at, "Visible from" %><%= form.datetime_local_field :starts_at %>
+  <%= form.label :ends_at, "Visible until" %><%= form.datetime_local_field :ends_at %>
+  <%= form.submit "Save section", class: "admin-button" %>
+<% end %>

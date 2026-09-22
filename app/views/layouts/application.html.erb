@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title><%= content_for(:title) || current_store.name %></title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="application-name" content="Commerce Platform">
+    <meta name="mobile-web-app-capable" content="yes">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+
+    <%= yield :head %>
+
+    <%# Enable PWA manifest for installable apps (make sure to enable in config/routes.rb too!) %>
+    <%#= tag.link rel: "manifest", href: pwa_manifest_path(format: :json) %>
+
+    <% if current_store.logo.attached? %><link rel="icon" href="<%= url_for(current_store.logo) %>" type="<%= current_store.logo.blob.content_type %>"><% end %>
+
+    <%# Includes all stylesheet files in app/assets/stylesheets %>
+    <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
+    <%= javascript_importmap_tags %>
+  </head>
+
+  <body style="--navy: <%= current_store.primary_color %>; --gold: <%= current_store.accent_color %>; --ivory: <%= current_store.text_color %>">
+    <% if current_store.announcement_text.present? %><div class="announcement"><%= current_store.announcement_text %></div><% end %>
+    <header class="site-header" data-controller="navigation">
+      <a class="brand" href="<%= root_path %>"><% if current_store.logo.attached? %><%= image_tag current_store.logo, alt: current_store.show_name_with_logo? ? "" : current_store.name, class: "brand-logo #{'brand-logo-with-name' if current_store.show_name_with_logo?}" %><% end %><% if !current_store.logo.attached? || current_store.show_name_with_logo? %><span><%= current_store.name %></span><% end %></a>
+      <button type="button" class="menu-toggle" data-navigation-target="toggle" data-action="navigation#toggle" aria-controls="store-menu" aria-expanded="false">Menu</button>
+      <button type="button" class="menu-backdrop" data-navigation-target="backdrop" data-action="navigation#close" aria-label="Close menu" tabindex="-1" hidden></button>
+      <nav id="store-menu" aria-label="Main navigation" data-navigation-target="menu" data-action="click->navigation#closeOnLink">
+        <div class="menu-drawer-heading"><span>Explore</span><button type="button" data-action="navigation#close" aria-label="Close menu">&times;</button></div>
+        <% menu_items = current_store.navigation_items.visible.where(location: "header").select(&:destination_available?) %>
+        <% menu_items.select { |item| item.parent_id.nil? }.each do |item| %>
+          <% children = menu_items.select { |child| child.parent_id == item.id } %>
+          <% if children.any? %>
+            <div class="nav-group"><%= link_to item.label, item.destination %><div class="nav-submenu"><% children.each do |child| %><%= link_to child.label, child.destination %><% end %></div></div>
+          <% else %>
+            <%= link_to item.label, item.destination %>
+          <% end %>
+        <% end %>
+        <a href="<%= cart_path %>">Cart <span class="cart-count"><%= current_cart&.item_count || 0 %></span></a>
+      </nav>
+    </header>
+    <% if notice.present? %><p class="flash flash-notice" role="status"><%= notice %></p><% end %>
+    <% if alert.present? %><p class="flash flash-alert" role="alert"><%= alert %></p><% end %>
+    <%= yield %>
+    <% if current_store.whatsapp_enabled? && current_store.whatsapp_number.present? %><%= link_to "WhatsApp", whatsapp_url, class: "whatsapp-float", target: "_blank", rel: "noopener noreferrer", aria: { label: "Chat on WhatsApp" } %><% end %>
+    <footer class="site-footer">
+      <div class="content footer-inner">
+        <strong><%= current_store.name %></strong>
+        <span><%= current_store.tagline %></span><nav aria-label="Footer links"><% current_store.navigation_items.visible.where(location: "footer", parent_id: nil).select(&:destination_available?).each do |item| %><%= link_to item.label, item.destination %><% end %><% current_store.social_links.each do |network, url| %><%= link_to network.capitalize, url, target: "_blank", rel: "noopener noreferrer" %><% end %></nav>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,71 @@
+<% content_for :title, "#{@product.title} | #{current_store.name}" %>
+<%= render partial: "section", collection: @sections.select { |section| section.region == "before" }, as: :section %>
+<main>
+  <div class="content breadcrumbs"><%= link_to "Shop", shop_path %><span>/</span><span><%= @product.title %></span></div>
+  <section class="content product-page" data-controller="product-gallery" data-action="variant-picker:changed->product-gallery#variantChanged">
+    <div class="product-gallery">
+      <div class="product-gallery-frame" data-product-gallery-target="frame" data-image-position="<%= @product.image_position %>"></div>
+      <% gallery_images = @product.images.to_a %>
+      <% gallery_images << @selected_variant.image if @selected_variant&.image&.attached? && gallery_images.none? { |image| image.blob_id == @selected_variant.image.blob_id } %>
+      <div class="product-gallery-thumbs" aria-label="Product media">
+        <% gallery_images.each_with_index do |image, index| %>
+          <button type="button" class="gallery-thumb" data-product-gallery-target="thumb" data-action="product-gallery#choose" data-index="<%= index %>" data-image-url="<%= url_for(image) %>" data-alt="<%= @product.title %> image <%= index + 1 %>" aria-label="View image <%= index + 1 %>"><%= image_tag image, alt: "", style: "object-position: #{@product.image_position}" %></button>
+        <% end %>
+        <% @product.videos.each_with_index do |video, index| %>
+          <button type="button" class="gallery-thumb gallery-video-thumb" data-product-gallery-target="thumb" data-action="product-gallery#choose" data-index="<%= gallery_images.length + index %>" data-video-url="<%= url_for(video) %>" aria-label="Play video <%= index + 1 %>">▶</button>
+        <% end %>
+      </div>
+    </div>
+    <div class="product-details" data-controller="variant-picker"
+         data-variant-picker-variants-value="<%= @variants_data.to_json %>"
+         data-variant-picker-currency-value="<%= current_store.currency %>">
+      <p class="eyebrow"><%= @product.demo? ? "Sample product" : current_store.name %></p>
+      <h1><%= @product.title %></h1>
+      <p class="product-description"><%= @product.description %></p>
+      <div class="price-line">
+        <strong data-variant-picker-target="price"><%= @selected_variant ? money(@selected_variant.current_price_cents) : "Unavailable" %></strong>
+        <del data-variant-picker-target="comparePrice"><%= money(@selected_variant.compare_at_price_cents) if @selected_variant&.compare_at_price_cents %></del>
+      </div>
+      <p class="stock-label" data-variant-picker-target="stock"><%= @selected_variant&.available_quantity.to_i.positive? ? "In stock" : "Out of stock" %></p>
+      <%= button_to "Save to wishlist", wishlist_items_path(product_id: @product.id), method: :post, class: "text-button" %>
+
+      <% @product.product_options.order(:position).each do |option| %>
+        <fieldset class="option-group">
+          <legend><%= option.name %></legend>
+          <div class="option-values">
+          <% option.product_option_values.select(&:active?).sort_by(&:position).each do |value| %>
+              <button type="button" class="option-chip" data-variant-picker-target="choice"
+                      data-action="variant-picker#choose" data-option-id="<%= option.id %>"
+                      data-value-id="<%= value.id %>"
+                      aria-pressed="<%= @selected_variant&.product_option_values&.include?(value) ? "true" : "false" %>"><%= value.value %></button>
+            <% end %>
+          </div>
+        </fieldset>
+      <% end %>
+
+      <%= form_with url: cart_items_path, method: :post, class: "purchase-form" do |form| %>
+        <%= form.hidden_field :variant_id, value: @selected_variant&.id, data: { variant_picker_target: "variantId" } %>
+        <%= form.label :quantity, "Quantity" %>
+        <%= form.number_field :quantity, value: 1, min: 1, class: "quantity-input" %>
+        <%= form.submit "Add to cart", class: "button button-primary add-button", disabled: !@selected_variant&.available_quantity.to_i.positive?, data: { variant_picker_target: "submit" } %>
+      <% end %>
+      <div class="product-notes">
+        <details><summary>Shipping</summary><p>Cash on delivery shipping starts at <%= money(current_store.cod_shipping_fee_cents) %>. Check your pincode for the exact fee.</p></details>
+        <details><summary>Product details</summary><p><%= @product.description %></p></details>
+      </div>
+      <% if @product.attributes_data.any? %><div class="product-attributes"><h2>Details</h2><% @product.attributes_data.each do |name, value| %><div><span><%= name %></span><strong><%= value %></strong></div><% end %></div><% end %>
+      <div class="delivery-check" data-controller="delivery-check" data-delivery-check-url-value="<%= delivery_check_path %>" data-delivery-check-currency-value="<%= current_store.currency %>">
+        <label for="delivery-postcode">Check delivery</label><div><input id="delivery-postcode" type="text" inputmode="numeric" maxlength="6" placeholder="Pincode" data-delivery-check-target="postcode" data-action="input->delivery-check#reset"><button type="button" class="button" data-action="delivery-check#check">Check</button></div><p data-delivery-check-target="result" role="status"></p>
+      </div>
+    </div>
+  </section>
+
+  <% if @related_products.any? %>
+    <section class="collection content related-section">
+      <div class="section-heading"><div><p class="eyebrow">Keep exploring</p><h2>Similar Fragrances</h2></div></div>
+      <div class="product-grid"><%= render partial: "product_card", collection: @related_products, as: :product %></div>
+    </section>
+  <% end %>
+  <section class="content reviews-section"><div class="section-heading"><div><p class="eyebrow">From our customers</p><h2>Reviews</h2></div></div><% @reviews.each do |review| %><article class="review"><strong><%= review.rating %>/5 · <%= review.title %></strong><p><%= review.body %></p><small><%= review.customer.name %></small></article><% end %><% if @reviews.empty? %><p>No reviews yet.</p><% end %><% if @can_review %><%= form_with model: Review.new, url: reviews_path(product_id: @product.id), class: "checkout-form review-form" do |form| %><h3>Write a review</h3><%= form.label :rating %><%= form.select :rating, (1..5).map { |rating| ["#{rating}/5", rating] } %><%= form.label :title %><%= form.text_field :title %><%= form.label :body, "Your review" %><%= form.text_area :body, required: true, rows: 4 %><%= form.submit "Submit review", class: "button button-primary" %><% end %><% end %></section>
+</main>
+<%= render partial: "section", collection: @sections.select { |section| section.region == "after" }, as: :section %>

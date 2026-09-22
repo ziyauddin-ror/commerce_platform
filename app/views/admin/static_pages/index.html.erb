@@ -1,0 +1,1 @@
+<div class="admin-title"><h1>Static pages</h1><%= link_to "New page", new_admin_static_page_path, class: "admin-button" %></div><div class="admin-list"><% @pages.each do |page| %><div><%= link_to page.title, edit_admin_static_page_path(page) %><span>/pages/<%= page.slug %></span><span><%= page.active? ? "Published" : "Draft" %></span></div><% end %></div>

@@ -1,0 +1,1 @@
+<div class="admin-title"><h1>Edit <%= @page.title %></h1><%= link_to "Back", admin_static_pages_path %></div><%= render "form" %><%= button_to "Remove page", admin_static_page_path(@page), method: :delete, class: "admin-danger", data: { turbo_confirm: "Remove this page?" } %>

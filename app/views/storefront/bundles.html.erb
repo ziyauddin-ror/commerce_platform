@@ -1,0 +1,11 @@
+<% content_for :title, "Bundles | #{current_store.name}" %>
+<%= render partial: "section", collection: @sections.select { |section| section.region == "before" }, as: :section %>
+<main class="content inner-page">
+  <div class="section-heading"><div><p class="eyebrow"><%= current_store.name %></p><h1>Bundles</h1></div></div>
+  <% if @bundles.any? %>
+    <div class="product-grid"><%= render partial: "bundle_card", collection: @bundles, as: :bundle %></div>
+  <% else %>
+    <div class="empty-state"><h2>No bundles available yet</h2><%= link_to "Shop products", shop_path, class: "button button-primary" %></div>
+  <% end %>
+</main>
+<%= render partial: "section", collection: @sections.select { |section| section.region == "after" }, as: :section %>

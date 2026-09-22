@@ -1,0 +1,2 @@
+<div class="admin-title"><h1>Newsletter</h1><span><%= current_store.newsletter_subscribers.count %> subscribers</span></div>
+<div class="admin-list"><% @subscribers.each do |subscriber| %><div><span><%= subscriber.email %></span><span><%= l(subscriber.created_at, format: :short) %></span><%= button_to "Remove", admin_newsletter_subscriber_path(subscriber), method: :delete, class: "admin-danger", data: { turbo_confirm: "Remove this subscriber?" } %></div><% end %></div>

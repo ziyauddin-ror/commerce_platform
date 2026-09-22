@@ -1,0 +1,22 @@
+<article class="product-card">
+  <% active_variants = product.product_variants.select(&:active?) %>
+  <% starting_variant = active_variants.min_by(&:current_price_cents) %>
+  <%= link_to product_path(product.slug), class: "product-card-link" do %>
+    <div class="product-photo" style="<%= product_image_style(product) %>" role="img" aria-label="<%= product.title %>"></div>
+    <div class="product-info">
+      <p class="eyebrow"><%= product.demo? ? "Sample product" : product.attributes_data["Brand"].presence || current_store.name %></p>
+      <h3><%= product.title %></h3>
+      <% if product.description.present? %><p class="product-card-description"><%= truncate(product.description, length: 82) %></p><% end %>
+      <p class="product-card-price">
+        <% if starting_variant %>
+          From <%= money(starting_variant.current_price_cents) %>
+          <% if starting_variant.compare_at_price_cents.to_i > starting_variant.current_price_cents %><del><%= money(starting_variant.compare_at_price_cents) %></del><% end %>
+        <% else %>
+          Coming soon
+        <% end %>
+      </p>
+      <span class="product-card-availability"><%= active_variants.any? { |variant| variant.available_quantity.positive? } ? "Available" : "Unavailable" %></span>
+    </div>
+  <% end %>
+  <%= button_to "Save to wishlist", wishlist_items_path(product_id: product.id), method: :post, class: "text-button product-card-save" %>
+</article>

@@ -1,0 +1,8 @@
+<%= form_with model: [:admin, @bundle], class: "admin-form" do |form| %>
+  <% if @bundle.errors.any? %><div class="admin-alert"><%= @bundle.errors.full_messages.to_sentence %></div><% end %>
+  <%= form.label :title %><%= form.text_field :title, required: true %><%= form.label :slug %><%= form.text_field :slug, required: true %><%= form.label :description %><%= form.text_area :description, rows: 4 %>
+  <%= form.label :images %><%= form.file_field :images, multiple: true, accept: "image/*" %>
+  <%= form.label :price_cents, "Bundle price (cents)" %><%= form.number_field :price_cents, min: 0, required: true %><%= form.label :compare_at_price_cents, "Compare-at price (cents)" %><%= form.number_field :compare_at_price_cents, min: 0 %>
+  <h2>Included variants</h2><% selected = @bundle.bundle_items.index_by(&:product_variant_id) %><% @variants.each do |variant| %><div class="admin-bundle-item"><label><%= check_box_tag "bundle[variant_ids][]", variant.id, selected.key?(variant.id) %> <%= variant.product.title %> · <%= variant.product_option_values.map(&:value).join(" / ") %> (<%= variant.sku %>)</label><%= number_field_tag "bundle[quantities][#{variant.id}]", selected[variant.id]&.quantity || 1, min: 1, aria: { label: "Quantity for #{variant.sku}" } %></div><% end %>
+  <%= form.label :position, "Display order" %><%= form.number_field :position, min: 0 %><%= form.label :starts_at %><%= form.datetime_local_field :starts_at %><%= form.label :ends_at %><%= form.datetime_local_field :ends_at %><label class="admin-check"><%= form.check_box :active %> Active</label><label class="admin-check"><%= form.check_box :featured %> Featured</label><%= form.submit "Save bundle", class: "admin-button" %>
+<% end %>

@@ -1,0 +1,13 @@
+<%= form_with model: [:admin, @item], class: "admin-form" do |form| %>
+  <% if @item.errors.any? %><div class="admin-alert"><%= @item.errors.full_messages.to_sentence %></div><% end %>
+  <%= form.label :label %><%= form.text_field :label, required: true %>
+  <%= form.label :location %><%= form.select :location, NavigationItem::LOCATIONS.map { |value| [value.capitalize, value] } %>
+  <%= form.label :parent_id, "Submenu of (optional)" %><%= form.select :parent_id, options_from_collection_for_select(@parents, :id, :label, @item.parent_id), { include_blank: "Top level" } %>
+  <%= form.label :link_type %><%= form.select :link_type, NavigationItem::LINK_TYPES.map { |value| [value.humanize, value] } %>
+  <%= form.label :target_id, "Destination record (for product, collection, bundle or page links)" %>
+  <%= form.select :target_id, options_for_select(@targets.flat_map { |kind, choices| choices.map { |label, id| ["#{kind.humanize}: #{label}", id] } }, @item.target_id), { include_blank: "Select a destination" } %>
+  <%= form.label :custom_url, "Custom URL (for custom links)" %><%= form.text_field :custom_url, placeholder: "/shop or https://example.com" %>
+  <%= form.label :position %><%= form.number_field :position, min: 0 %>
+  <label class="admin-check"><%= form.check_box :active %> Visible</label>
+  <%= form.submit "Save menu item", class: "admin-button" %>
+<% end %>

@@ -1,0 +1,4 @@
+<div class="admin-title"><h1>Inventory source: <%= @product.title %></h1><%= link_to "Back", admin_product_path(@product) %></div>
+<p>Available volume: <strong><%= @source.total_ml %>ml</strong></p>
+<%= render "form" %>
+<div class="admin-section"><h2>Recent movements</h2><div class="admin-list"><% @source.inventory_movements.order(created_at: :desc).limit(30).each do |movement| %><div><span><%= movement.reason.humanize %></span><span><%= movement.change_amount %>ml</span><span><%= movement.balance_after %>ml remaining</span><span><%= l(movement.created_at, format: :short) %></span></div><% end %></div></div>

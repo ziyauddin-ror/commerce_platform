@@ -1,0 +1,11 @@
+<% content_for :title, "Change password | Commerce Platform Admin" %>
+<section class="platform-auth-panel">
+  <h1>Change password</h1>
+  <% if resource.errors.any? %><div class="form-errors" role="alert"><%= resource.errors.full_messages.to_sentence %></div><% end %>
+  <%= form_with model: resource, scope: :admin_user, url: admin_user_password_path, method: :put, class: "checkout-form" do |form| %>
+    <%= form.hidden_field :reset_password_token %>
+    <div><%= form.label :password, "New password" %><%= form.password_field :password, autofocus: true, autocomplete: "new-password", required: true %></div>
+    <div><%= form.label :password_confirmation, "Confirm password" %><%= form.password_field :password_confirmation, autocomplete: "new-password", required: true %></div>
+    <%= form.submit "Change password", class: "button button-primary" %>
+  <% end %>
+</section>

@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>Commerce Platform Admin | <%= current_store.name %></title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <%= csrf_meta_tags %><%= csp_meta_tag %>
+    <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
+    <%= javascript_importmap_tags %>
+  </head>
+  <body class="admin-body">
+    <header class="admin-header"><div class="admin-brand"><strong>Commerce Platform <span>Admin</span></strong><div class="admin-store-context">Managing <strong><%= current_store.name %></strong></div></div><nav><%= link_to "Dashboard", admin_root_path %><%= link_to "Products", admin_products_path %><%= link_to "Collections", admin_collections_path %><%= link_to "Bundles", admin_bundles_path %><%= link_to "Pages & banners", admin_page_sections_path %><%= link_to "Static pages", admin_static_pages_path %><%= link_to "Menus", admin_navigation_items_path %><%= link_to "Coupons", admin_coupons_path %><%= link_to "Delivery", admin_delivery_rules_path %><%= link_to "Orders", admin_orders_path %><%= link_to "Customers", admin_customers_path %><%= link_to "Reviews", admin_reviews_path %><%= link_to "Newsletter", admin_newsletter_subscribers_path %><%= link_to "Settings", admin_settings_path %><%= link_to "Storefront", root_path %><%= button_to "Sign out", destroy_admin_user_session_path, method: :delete, class: "admin-signout" %></nav></header>
+    <main class="admin-main">
+      <% if notice.present? %><p class="admin-notice"><%= notice %></p><% end %>
+      <% if alert.present? %><p class="admin-alert"><%= alert %></p><% end %>
+      <%= yield %>
+    </main>
+  </body>
+</html>

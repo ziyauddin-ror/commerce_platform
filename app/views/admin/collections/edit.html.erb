@@ -1,0 +1,1 @@
+<div class="admin-title"><h1>Edit <%= @collection.title %></h1><%= link_to "Back", admin_collections_path %></div><%= render "form" %><%= button_to "Remove collection", admin_collection_path(@collection), method: :delete, class: "admin-danger", data: { turbo_confirm: "Remove this collection?" } %>

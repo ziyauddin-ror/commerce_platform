@@ -1,0 +1,18 @@
+<%= form_with model: [:admin, @product], class: "admin-form" do |form| %>
+  <% if @product.errors.any? %><div class="admin-alert"><%= @product.errors.full_messages.to_sentence %></div><% end %>
+  <%= form.label :title %><%= form.text_field :title, required: true %>
+  <%= form.label :slug %><%= form.text_field :slug, required: true %>
+  <%= form.label :description %><%= form.text_area :description, rows: 5 %>
+  <%= form.label :status %><%= form.select :status, [["Draft", "draft"], ["Published", "published"]] %>
+  <label class="admin-check"><%= form.check_box :demo %> Sample product</label>
+  <%= form.label :seo_title, "SEO title" %><%= form.text_field :seo_title %>
+  <%= form.label :seo_description, "SEO description" %><%= form.text_area :seo_description, rows: 2 %>
+  <%= form.label :tags_text, "Tags (comma separated)" %><%= form.text_field :tags_text %>
+  <%= form.label :attributes_text, "Product details (one Name: Value per line)" %><%= form.text_area :attributes_text, rows: 5, placeholder: "Top Notes: Bergamot\nLongevity: 8 hours" %>
+  <%= form.label :collection_ids, "Collections" %><%= form.select :collection_ids, options_from_collection_for_select(@collections, :id, :title, @product.collection_ids), {}, multiple: true, size: 6 %>
+  <%= form.label :images, "Product images" %><%= form.file_field :images, multiple: true, accept: "image/*" %>
+  <%= form.label :videos, "Product videos (optional)" %><%= form.file_field :videos, multiple: true, accept: "video/mp4,video/webm" %>
+  <%= form.label :image_size, "Image fit" %><%= form.select :image_size, [["Fill", "cover"], ["Contain", "contain"], ["Three-panel image", "300% 100%"]] %>
+  <%= form.label :image_position, "Image position" %><%= form.select :image_position, [["Left", "left center"], ["Center", "center"], ["Right", "right center"]] %>
+  <%= form.submit class: "admin-button" %>
+<% end %>

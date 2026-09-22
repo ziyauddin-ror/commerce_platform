@@ -1,0 +1,32 @@
+<% content_for :title, "#{@collection&.title || 'Shop'} | #{current_store.name}" %>
+<%= render partial: "section", collection: @sections.select { |section| section.region == "before" }, as: :section %>
+<main class="content shop-page">
+  <div class="section-heading">
+    <div><p class="eyebrow">The collection</p><h1><%= @collection&.title || "Shop" %></h1></div>
+    <span><%= @total_count %> products</span>
+  </div>
+  <%= form_with url: shop_path, method: :get, class: "shop-filters" do |form| %>
+    <%= form.search_field :q, value: params[:q], placeholder: "Search products", aria: { label: "Search products" } %>
+    <%= form.select :collection, options_for_select([["All collections", ""]] + @collections.map { |collection| [collection.title, collection.slug] }, params[:collection]) %>
+    <% @filter_groups.each do |name, values| %><%= select_tag "filters[#{name}]", options_for_select([["All #{name}", ""]] + values.map { |value| [value, value] }, params.dig(:filters, name)), aria: { label: name } %><% end %>
+    <% if @tags.any? %><%= form.select :tag, options_for_select([["All tags", ""]] + @tags.map { |tag| [tag, tag] }, params[:tag]) %><% end %>
+    <%= form.number_field :min_price, value: params[:min_price], min: 0, placeholder: "Min price", aria: { label: "Minimum price" } %>
+    <%= form.number_field :max_price, value: params[:max_price], min: 0, placeholder: "Max price", aria: { label: "Maximum price" } %>
+    <%= form.select :availability, options_for_select([["All availability", ""], ["In stock", "in_stock"]], params[:availability]) %>
+    <%= form.select :sort, options_for_select([["Newest", "newest"], ["Price: low to high", "price_asc"], ["Price: high to low", "price_desc"]], params[:sort]) %>
+    <%= form.submit "Search", class: "button button-primary" %>
+  <% end %>
+  <% if @products.any? %>
+    <div class="product-grid"><%= render partial: "product_card", collection: @products, as: :product %></div>
+    <% if @total_pages > 1 %>
+      <nav class="pagination" aria-label="Shop pages">
+        <%= link_to "Previous", shop_path(request.query_parameters.merge(page: @page - 1)) if @page > 1 %>
+        <span>Page <%= @page %> of <%= @total_pages %></span>
+        <%= link_to "Next", shop_path(request.query_parameters.merge(page: @page + 1)) if @page < @total_pages %>
+      </nav>
+    <% end %>
+  <% else %>
+    <div class="empty-state"><h2>No products found.</h2><p>Try another search.</p><%= link_to "View all", shop_path, class: "text-link" %></div>
+  <% end %>
+</main>
+<%= render partial: "section", collection: @sections.select { |section| section.region == "after" }, as: :section %>

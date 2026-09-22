@@ -1,0 +1,8 @@
+---
+description: Repository-wide commerce, tenant isolation, and storefront/admin development rules
+alwaysApply: true
+---
+
+# Commerce Platform
+
+Read and follow `AGENTS.md` in the repository root before making changes. It is the source of truth for this rule, including SOLID/DRY design, N+1-free data access, query performance, PostgreSQL schema integrity, tenant isolation, dynamic variants, shared inventory, merchant page configuration, platform-vs-store branding, verification, and launch limitations.

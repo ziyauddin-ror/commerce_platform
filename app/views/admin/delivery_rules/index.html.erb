@@ -1,0 +1,3 @@
+<div class="admin-title"><h1>Delivery rules</h1><%= link_to "Add rule", new_admin_delivery_rule_path, class: "admin-button" %></div>
+<p>Exact six-digit pincodes or prefixes such as 400*. The most specific active rule applies.</p>
+<div class="admin-list"><% @rules.each do |rule| %><div><%= link_to rule.pincode_pattern, edit_admin_delivery_rule_path(rule) %><span><%= rule.serviceable? ? "Serviceable" : "Blocked" %></span><span><%= rule.cod_available? ? "COD" : "No COD" %></span><span><%= rule.active? ? "Active" : "Inactive" %></span></div><% end %></div>

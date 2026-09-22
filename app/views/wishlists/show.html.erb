@@ -1,0 +1,16 @@
+<% content_for :title, "Wishlist | #{current_store.name}" %>
+<%= render partial: "storefront/section", collection: @sections.select { |section| section.region == "before" }, as: :section %>
+<main class="content inner-page">
+  <div class="section-heading"><div><p class="eyebrow">Saved for later</p><h1>Your wishlist</h1></div></div>
+  <% if @items.any? %>
+    <div class="product-grid">
+      <% @items.each do |item| %>
+        <% product = current_customer ? item.product : item %>
+        <div><%= render "storefront/product_card", product: product %><%= button_to "Remove", wishlist_item_path(current_customer ? item.id : product.id), method: :delete, class: "text-button" %></div>
+      <% end %>
+    </div>
+  <% else %>
+    <div class="empty-state"><h2>Nothing saved yet</h2><%= link_to "Explore products", shop_path, class: "button button-primary" %></div>
+  <% end %>
+</main>
+<%= render partial: "storefront/section", collection: @sections.select { |section| section.region == "after" }, as: :section %>

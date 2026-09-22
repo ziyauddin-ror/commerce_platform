@@ -1,0 +1,30 @@
+<% content_for :title, "Your cart | #{current_store.name}" %>
+<%= render partial: "storefront/section", collection: @sections.select { |section| section.region == "before" }, as: :section %>
+<main class="content inner-page">
+  <div class="section-heading"><div><p class="eyebrow">Your selection</p><h1>Shopping cart</h1></div><%= link_to "Continue shopping", shop_path, class: "text-link" %></div>
+  <% if @items.any? %>
+    <div class="checkout-layout">
+      <div class="cart-items">
+        <% @items.each do |item| %>
+          <article class="cart-item">
+            <div class="product-photo cart-photo" style="<%= item.bundle ? bundle_image_style(item.bundle) : product_image_style(item.product_variant.product, item.product_variant) %>"></div>
+            <div class="cart-item-info">
+              <h2><%= item.bundle ? link_to(item.bundle.title, bundle_path(item.bundle.slug)) : link_to(item.product_variant.product.title, product_path(item.product_variant.product.slug)) %></h2>
+              <p><%= item.bundle ? "Bundle" : item.product_variant.product_option_values.map(&:value).join(" / ") %></p>
+              <p><%= money(item.bundle ? item.bundle.price_cents : item.product_variant.current_price_cents) %></p>
+              <%= form_with url: cart_item_path(item), method: :patch, class: "quantity-form" do |form| %>
+                <%= form.label :quantity, "Quantity" %><%= form.number_field :quantity, value: item.quantity, min: 1, max: item.product_variant&.available_quantity %><%= form.submit "Update", class: "text-button" %>
+              <% end %>
+              <%= button_to "Remove", cart_item_path(item), method: :delete, class: "text-button muted" %>
+            </div>
+            <strong><%= money(item.total_cents) %></strong>
+          </article>
+        <% end %>
+      </div>
+      <aside class="order-summary"><h2>Order summary</h2><div class="summary-row"><span>Subtotal</span><strong><%= money(@subtotal_cents) %></strong></div><p>Shipping is calculated at checkout.</p><%= link_to "Checkout", checkout_path, class: "button button-primary full-width" %></aside>
+    </div>
+  <% else %>
+    <div class="empty-state"><h2>Your cart is empty</h2><p>Explore the collection and find something you love.</p><%= link_to "Shop products", shop_path, class: "button button-primary" %></div>
+  <% end %>
+</main>
+<%= render partial: "storefront/section", collection: @sections.select { |section| section.region == "after" }, as: :section %>

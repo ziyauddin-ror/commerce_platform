@@ -1,0 +1,16 @@
+<%= form_with model: @variant, url: @variant.persisted? ? admin_product_variant_path(@product, @variant) : admin_product_variants_path(@product), class: "admin-form" do |form| %>
+  <% if @variant.errors.any? %><div class="admin-alert"><%= @variant.errors.full_messages.to_sentence %></div><% end %>
+  <%= form.label :sku, "SKU" %><%= form.text_field :sku, required: true %>
+  <% @options.each do |option| %><fieldset><legend><%= option.name %></legend><% option.product_option_values.sort_by(&:position).each do |value| %><label class="admin-check"><%= check_box_tag "product_variant[option_value_ids][]", value.id, @variant.product_option_value_ids.include?(value.id), disabled: !value.active? %> <%= value.value %></label><% end %></fieldset><% end %>
+  <%= form.label :price_cents, "Price (cents)" %><%= form.number_field :price_cents, min: 0, required: true %>
+  <%= form.label :compare_at_price_cents, "Compare-at price (cents)" %><%= form.number_field :compare_at_price_cents, min: 0 %>
+  <%= form.label :stock_quantity, "Stock" %><%= form.number_field :stock_quantity, min: 0, required: true %>
+  <%= form.label :inventory_strategy, "Inventory source" %><%= form.select :inventory_strategy, [["Independent units", "unit"], ["Measured volume", "volume"], ["Sealed full bottle", "full_bottle"], ["Remaining partial bottle", "partial_bottle"]] %>
+  <%= form.label :volume_ml, "Volume used per item (ml)" %><%= form.number_field :volume_ml, min: 1 %>
+  <p>For shared inventory, configure the product inventory source first and set independent stock to zero.</p>
+  <%= form.label :weight_grams, "Weight (grams)" %><%= form.number_field :weight_grams, min: 0 %>
+  <%= form.label :barcode %><%= form.text_field :barcode %>
+  <%= form.label :image, "Variant image" %><%= form.file_field :image, accept: "image/*" %>
+  <label class="admin-check"><%= form.check_box :active %> Active</label>
+  <%= form.submit class: "admin-button" %>
+<% end %>

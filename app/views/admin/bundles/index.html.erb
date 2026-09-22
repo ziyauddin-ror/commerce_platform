@@ -1,0 +1,2 @@
+<div class="admin-title"><h1>Bundles</h1><%= link_to "New bundle", new_admin_bundle_path, class: "admin-button" %></div>
+<div class="admin-list"><% @bundles.each do |bundle| %><div><%= link_to bundle.title, edit_admin_bundle_path(bundle) %><span><%= money(bundle.price_cents) %></span><span><%= bundle.active? ? "Active" : "Inactive" %></span><span><%= bundle.bundle_items.count %> items</span></div><% end %></div>

@@ -1,0 +1,33 @@
+<% cta_url = safe_section_cta_url(section) %>
+<% case section.module_type %>
+<% when "hero_banner" %>
+  <% desktop_image = section.desktop_media.attached? && section.desktop_media.blob.content_type.start_with?("image/") %>
+  <% mobile_image = section.mobile_media.attached? && section.mobile_media.blob.content_type.start_with?("image/") %>
+  <section class="hero section-hero spacing-<%= section.spacing %> <%= "hide-mobile" if section.mobile_behavior == "hide" %>" style="<%= "--hero-image: url('#{url_for(section.desktop_media)}');" if desktop_image %><%= "--hero-mobile-image: url('#{url_for(section.mobile_media)}');" if mobile_image %>">
+    <%= video_tag url_for(section.desktop_media), autoplay: true, loop: true, muted: true, playsinline: true, class: "hero-video" if section.desktop_media.attached? && section.desktop_media.blob.content_type.start_with?("video/") %>
+    <div class="content"><p class="eyebrow"><%= current_store.name %></p><h1><%= section.title %></h1><p><%= section.body %></p><%= link_to section.cta_text, cta_url, class: "button button-primary" if section.cta_text.present? && cta_url.present? %></div>
+  </section>
+<% when "product_grid", "featured_product_rail", "related_products" %>
+  <% products = section.selected_products %>
+  <% products = products.where.not(id: @product.id) if defined?(@product) && @product %>
+  <section class="collection content spacing-<%= section.spacing %> <%= "hide-mobile" if section.mobile_behavior == "hide" %>"><div class="section-heading"><div><p class="eyebrow"><%= current_store.name %></p><h2><%= section.title %></h2><p><%= section.body %></p></div><%= link_to section.cta_text, cta_url, class: "text-link" if section.cta_text.present? && cta_url.present? %></div><div class="product-grid <%= "product-rail" if section.layout_style == "rail" %>"><%= render partial: "storefront/product_card", collection: products, as: :product %></div></section>
+<% when "collection_grid" %>
+  <section class="collection content spacing-<%= section.spacing %> <%= "hide-mobile" if section.mobile_behavior == "hide" %>"><div class="section-heading"><div><p class="eyebrow"><%= current_store.name %></p><h2><%= section.title %></h2></div></div><div class="product-grid <%= "product-rail" if section.layout_style == "rail" %>"><%= render partial: "storefront/collection_card", collection: section.selected_collections, as: :collection %></div></section>
+<% when "bundle_rail" %>
+  <section class="collection content spacing-<%= section.spacing %> <%= "hide-mobile" if section.mobile_behavior == "hide" %>"><div class="section-heading"><div><p class="eyebrow"><%= current_store.name %></p><h2><%= section.title %></h2><p><%= section.body %></p></div></div><div class="product-grid <%= "product-rail" if section.layout_style == "rail" %>"><%= render partial: "storefront/bundle_card", collection: section.selected_bundles, as: :bundle %></div></section>
+<% when "trust_strip" %>
+  <section class="trust-band spacing-<%= section.spacing %> <%= "hide-mobile" if section.mobile_behavior == "hide" %>"><div class="content trust-items"><% section.body.to_s.lines.map(&:strip).reject(&:blank?).each do |line| %><span><%= line %></span><% end %></div></section>
+<% when "brand_strip" %>
+  <section class="trust-band spacing-<%= section.spacing %> <%= "hide-mobile" if section.mobile_behavior == "hide" %>"><div class="content trust-items"><% section.body.to_s.lines.map(&:strip).reject(&:blank?).each do |name| %><span><%= name %></span><% end %></div></section>
+<% when "rich_text", "image_text" %>
+  <section class="content rich-section spacing-<%= section.spacing %> <%= "hide-mobile" if section.mobile_behavior == "hide" %>"><div><p class="eyebrow"><%= current_store.name %></p><h2><%= section.title %></h2><%= simple_format(section.body) %><%= link_to section.cta_text, cta_url, class: "text-link" if section.cta_text.present? && cta_url.present? %></div><% if section.desktop_media.attached? %><%= section.desktop_media.blob.content_type.start_with?("video/") ? video_tag(url_for(section.desktop_media), controls: true) : image_tag(section.desktop_media, alt: section.title) %><% end %></section>
+<% when "promo_banner" %>
+  <section class="promo-banner spacing-<%= section.spacing %> <%= "hide-mobile" if section.mobile_behavior == "hide" %>">
+    <% if section.desktop_media.attached? %><%= section.desktop_media.blob.content_type.start_with?("video/") ? video_tag(url_for(section.desktop_media), autoplay: true, loop: true, muted: true, playsinline: true) : image_tag(section.desktop_media, alt: "") %><% end %>
+    <div class="content promo-content"><h2><%= section.title %></h2><p><%= section.body %></p><%= link_to section.cta_text, cta_url, class: "button button-primary" if section.cta_text.present? && cta_url.present? %></div>
+  </section>
+<% when "newsletter" %>
+  <section class="newsletter-band spacing-<%= section.spacing %> <%= "hide-mobile" if section.mobile_behavior == "hide" %>"><div class="content"><div><h2><%= section.title.presence || "Stay in touch" %></h2><p><%= section.body %></p></div><%= form_with url: newsletter_subscribers_path, method: :post, class: "newsletter-form" do |form| %><%= form.email_field :email, required: true, autocomplete: "email", placeholder: "Email address", aria: { label: "Email address" } %><%= form.submit section.cta_text.presence || "Subscribe", class: "button button-primary" %><% end %></div></section>
+<% when "social_links" %>
+  <section class="social-band content spacing-<%= section.spacing %> <%= "hide-mobile" if section.mobile_behavior == "hide" %>"><h2><%= section.title.presence || "Connect with us" %></h2><p><%= section.body %></p><div><% current_store.social_links.each do |network, url| %><%= link_to network.capitalize, url, target: "_blank", rel: "noopener noreferrer" %><% end %><% if current_store.whatsapp_enabled? && current_store.whatsapp_number.present? %><%= link_to "WhatsApp", whatsapp_url, target: "_blank", rel: "noopener noreferrer" %><% end %></div></section>
+<% end %>

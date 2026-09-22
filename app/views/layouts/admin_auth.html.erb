@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title><%= content_for(:title) || "Commerce Platform Admin" %></title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <%= csrf_meta_tags %><%= csp_meta_tag %>
+    <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
+    <%= javascript_importmap_tags %>
+  </head>
+  <body class="platform-auth-body">
+    <header class="platform-auth-header"><a href="<%= new_admin_user_session_path %>">Commerce Platform <span>Admin</span></a></header>
+    <main class="platform-auth-main">
+      <% if notice.present? %><p class="admin-notice" role="status"><%= notice %></p><% end %>
+      <% if alert.present? %><p class="admin-alert" role="alert"><%= alert %></p><% end %>
+      <%= yield %>
+    </main>
+  </body>
+</html>

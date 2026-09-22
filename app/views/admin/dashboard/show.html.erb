@@ -1,0 +1,4 @@
+<div class="admin-title"><h1>Dashboard</h1></div>
+<div class="admin-stats"><p><strong><%= @products_count %></strong><span>Products</span></p><p><strong><%= @orders_count %></strong><span>Orders</span></p></div>
+<h2>Recent orders</h2>
+<div class="admin-list"><% @recent_orders.each do |order| %><div><%= link_to order.number, admin_order_path(order) %><span><%= order.customer_name %></span><span><%= order.status.humanize %></span><strong><%= money(order.total_cents) %></strong></div><% end %></div>

@@ -1,0 +1,6 @@
+<div class="admin-title"><h1>Menus</h1><%= link_to "New menu item", new_admin_navigation_item_path, class: "admin-button" %></div>
+<div class="admin-list">
+  <% @items.each do |item| %>
+    <div><%= link_to item.parent ? "#{item.parent.label} / #{item.label}" : item.label, edit_admin_navigation_item_path(item) %><span><%= item.location.capitalize %> · <%= item.link_type.humanize %> · <%= item.active? ? "Visible" : "Hidden" %> · <%= item.position %></span></div>
+  <% end %>
+</div>

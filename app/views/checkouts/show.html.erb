@@ -1,0 +1,22 @@
+<% content_for :title, "Checkout | #{current_store.name}" %>
+<%= render partial: "storefront/section", collection: @sections.select { |section| section.region == "before" }, as: :section %>
+<main class="content inner-page">
+  <div class="section-heading"><div><p class="eyebrow">Almost yours</p><h1>Checkout</h1></div><%= link_to "Back to cart", cart_path, class: "text-link" %></div>
+  <div class="checkout-layout">
+    <%= form_with model: @order, url: checkout_path, class: "checkout-form" do |form| %>
+      <% if @order.errors.any? %><div class="form-errors" role="alert"><p>Please check your details:</p><ul><% @order.errors.full_messages.each do |message| %><li><%= message %></li><% end %></ul></div><% end %>
+      <h2>Contact</h2>
+      <div class="form-grid"><div><%= form.label :customer_name, "Full name" %><%= form.text_field :customer_name, required: true, autocomplete: "name" %></div><div><%= form.label :customer_phone, "Phone" %><%= form.telephone_field :customer_phone, required: true, autocomplete: "tel" %></div></div>
+      <div><%= form.label :customer_email, "Email" %><%= form.email_field :customer_email, required: true, autocomplete: "email" %></div>
+      <h2>Delivery address</h2>
+      <div><%= form.label :address_line_1, "Address" %><%= form.text_field :address_line_1, required: true, autocomplete: "address-line1" %></div>
+      <div><%= form.label :address_line_2, "Apartment, suite, etc. (optional)" %><%= form.text_field :address_line_2, autocomplete: "address-line2" %></div>
+      <div class="form-grid"><div><%= form.label :city %><%= form.text_field :city, required: true, autocomplete: "address-level2" %></div><div><%= form.label :state %><%= form.text_field :state, required: true, autocomplete: "address-level1" %></div></div>
+      <div data-controller="delivery-check" data-delivery-check-url-value="<%= delivery_check_path %>" data-delivery-check-currency-value="<%= current_store.currency %>" data-delivery-check-subtotal-cents-value="<%= @subtotal_cents %>"><%= form.label :postcode, "Pincode" %><%= form.text_field :postcode, required: true, autocomplete: "postal-code", inputmode: "numeric", maxlength: 6, data: { delivery_check_target: "postcode", action: "input->delivery-check#reset" } %><button type="button" class="text-button" data-action="delivery-check#check">Check delivery</button><p data-delivery-check-target="result" role="status"></p></div>
+      <h2>Payment</h2><p class="payment-choice">Cash on delivery</p>
+      <%= form.submit "Place order", class: "button button-primary full-width" %>
+    <% end %>
+    <aside class="order-summary"><h2>Your order</h2><% @items.each do |item| %><div class="summary-row"><span><%= item.bundle ? item.bundle.title : item.product_variant.product.title %> × <%= item.quantity %><small><%= item.bundle ? "Bundle" : item.product_variant.product_option_values.map(&:value).join(" / ") %></small></span><strong><%= money(item.total_cents) %></strong></div><% end %><hr><div class="summary-row"><span>Subtotal</span><strong><%= money(@subtotal_cents) %></strong></div><div class="summary-row"><span>COD shipping</span><strong><%= money(@shipping_fee_cents) %></strong></div><% if @estimated_discount_cents.positive? %><div class="summary-row"><span>Estimated discount</span><strong>-<%= money(@estimated_discount_cents) %></strong></div><% end %><div class="summary-row summary-total"><span>Estimated total</span><strong><%= money(@subtotal_cents + @shipping_fee_cents - @estimated_discount_cents) %></strong></div><%= form_with url: checkout_coupon_path, method: :post, class: "coupon-form" do |coupon_form| %><%= coupon_form.label :coupon_code, "Coupon code(s)" %><%= coupon_form.text_field :coupon_code, value: @coupon_code, placeholder: "Separate codes with commas" %><%= coupon_form.submit "Apply", class: "button button-primary" %><% end %></aside>
+  </div>
+</main>
+<%= render partial: "storefront/section", collection: @sections.select { |section| section.region == "after" }, as: :section %>

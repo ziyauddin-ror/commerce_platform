@@ -1,0 +1,3 @@
+<div class="admin-title"><h1>Page sections</h1><%= link_to "Add section", new_admin_page_section_path(page_key: @page_key), class: "admin-button" %></div>
+<nav class="admin-tabs"><% PageSection::PAGE_KEYS.each do |key| %><%= link_to key.humanize, admin_page_sections_path(page_key: key), class: (@page_key == key ? "active" : nil) %><% end %></nav>
+<div class="admin-list"><% @sections.each do |section| %><div><%= link_to section.title.presence || section.module_type.humanize, edit_admin_page_section_path(section) %><span><%= section.module_type.humanize %></span><span><%= section.region.humanize %> · #<%= section.position %></span><span><%= section.enabled? ? "Visible" : "Hidden" %></span></div><% end %></div>

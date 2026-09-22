@@ -1,0 +1,2 @@
+<% content_for :title, "#{@page.seo_title.presence || @page.title} | #{current_store.name}" %>
+<main><%= render partial: "section", collection: @sections.select { |section| section.region == "before" }, as: :section %><article class="content inner-page static-copy"><h1><%= @page.title %></h1><%= simple_format(@page.body) %></article><%= render partial: "section", collection: @sections.select { |section| section.region == "after" }, as: :section %></main>

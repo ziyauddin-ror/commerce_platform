@@ -1,0 +1,2 @@
+<div class="admin-title"><h1>Coupons</h1><%= link_to "New coupon", new_admin_coupon_path, class: "admin-button" %></div>
+<div class="admin-list"><% @coupons.each do |coupon| %><div><%= link_to coupon.code, edit_admin_coupon_path(coupon) %><span><%= coupon.discount_type.humanize %> · <%= coupon.value %></span><span><%= coupon.active? ? "Active" : "Inactive" %></span><span><%= coupon.automatic? ? "Automatic" : "Code" %></span></div><% end %></div>
